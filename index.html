@@ -43,13 +43,25 @@ nav button{flex:1;max-width:110px;border:0;background:none;padding:6px 0;color:v
 footer{text-align:center;font-size:12px;color:var(--m);padding:14px 0 6px}footer b{color:var(--r)}
 #toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);background:var(--rd);color:#fff;padding:10px 18px;border-radius:99px;font-weight:600;z-index:99;max-width:92vw;display:none}
 @media(prefers-reduced-motion:no-preference){.sheet{animation:up .25s ease-out}@keyframes up{from{transform:translateY(40px);opacity:0}}}
+
+#rpt{position:fixed;inset:0;background:#d9d2c0;overflow:auto;z-index:50;font-size:12px;color:#000}
+#rpt .bar{position:sticky;top:0;left:0;background:var(--rd);padding:10px;display:flex;gap:8px;justify-content:center;z-index:2}
+#rpt .pg{background:#fff;width:297mm;margin:12px auto;padding:12mm}
+#rpt table{width:100%;border-collapse:collapse;margin:4px 0 12px}#rpt th{background:var(--r);color:#fff;text-align:left}#rpt th,#rpt td{border:1px solid #888;padding:3px 6px;font-size:11px}#rpt thead{display:table-header-group}#rpt tr{break-inside:avoid}
+#rpt .kop{display:flex;align-items:center;gap:12px;border-bottom:4px solid var(--y);padding-bottom:8px;margin-bottom:10px}#rpt .bn{font-size:22px;color:var(--r)}#rpt .dn{margin-left:auto;text-align:right;font-size:11px}
+#rpt h2{text-align:center;font-size:16px;margin:6px 0 2px}#rpt h4{margin:10px 0 2px;color:var(--rd);font-size:13px}#rpt .pr{text-align:center;margin-bottom:8px}
+#rpt .ttd{display:flex;justify-content:space-around;text-align:center;margin:18px 0;break-inside:avoid}
+#rpt .lamp{break-before:page}#rpt .ph{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}#rpt .bk{border:1px solid #888;padding:6px;break-inside:avoid}#rpt .bh{font-weight:700;margin-bottom:4px;font-size:11px}
+#rpt .bp{display:flex;gap:6px}#rpt figure{flex:1;margin:0;font-size:10px}#rpt img{width:100%;aspect-ratio:4/3;object-fit:cover;border:1px solid #888}
+#rpt .ft{margin-top:12px;font-size:10px;color:#555;border-top:1px solid #aaa;padding-top:6px}
+@media print{@page{size:A4 landscape;margin:10mm}body>*:not(#rpt){display:none!important}body{padding:0;background:#fff}#rpt{position:static;background:none;overflow:visible}#rpt .bar{display:none}#rpt .pg{width:auto;margin:0;padding:0}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style>
 </head>
 <body>
 <div id="app"></div><div id="toast"></div>
 <script>
 /* ====== ISI DENGAN DATA SUPABASE ANDA (Project Settings → API) ====== */
-const CFG={url:'https://ehnhxymdzprbtknxjghh.supabase.co',key:'sb_publishable_nEnYvIycucpstGaCvQnYsg_97HRViO6'};
+const CFG={url:'ISI_SUPABASE_URL',key:'ISI_SUPABASE_ANON_KEY'};
 /* =================================================================== */
 const READY=typeof supabase!=='undefined'&&/^https?:\/\//.test(CFG.url);
 const sb=READY?supabase.createClient(CFG.url,CFG.key):null;
@@ -72,12 +84,12 @@ function authView(reg){
  ${reg?'<input id=nm placeholder="Nama lengkap" autocomplete=name>':''}<input id=em type=email placeholder="Email" autocomplete=email><input id=pw type=password placeholder="Kata sandi (min. 6 karakter)" autocomplete=current-password>
  <button class=big onclick="${reg?'signUp()':'signIn()'}">${reg?'Daftar':'Masuk'}</button>
  <div style="text-align:center"><a href=# onclick="authView(${!reg});return false">${reg?'Sudah punya akun? Masuk':'Belum punya akun? Daftar'}</a></div></div>${FOOT}</div>`}
-async function signIn(){if(!READY)return toast('Isi CFG Supabase di index.html dulu');const{data,error}=await sb.auth.signInWithPassword({email:$('#em').value.trim(),password:$('#pw').value});error?toast(error.message):boot(data.user)}
+async function signIn(){if(!READY)return toast('Isi CFG Supabase di index.html dulu');const{data,error}=await sb.auth.signInWithPassword({email:$('#em').value.trim(),password:$('#pw').value});error?toast(error.message=='Email not confirmed'?'Email belum dikonfirmasi. Klik link di email Anda.':error.message=='Invalid login credentials'?'Email atau kata sandi salah':error.message):boot(data.user)}
 async function signUp(){if(!READY)return toast('Isi CFG Supabase di index.html dulu');const nm=$('#nm').value.trim();if(!nm)return toast('Isi nama lengkap');const{data,error}=await sb.auth.signUp({email:$('#em').value.trim(),password:$('#pw').value,options:{data:{full_name:nm}}});if(error)return toast(error.message);data.session?boot(data.user):(toast('Cek email untuk konfirmasi akun'),authView())}
 async function logout(){await sb.auth.signOut();me=null;authView()}
 async function boot(u){
  const[p,s]=await Promise.all([sb.from('profiles').select('*').eq('id',u.id).single(),sb.from('settings').select('*').eq('id',1).single()]);
- if(p.error||s.error)return toast('Gagal memuat data. Cek skema SQL Supabase.');
+ if(p.error||s.error)return toast('Gagal memuat data: '+(p.error||s.error).message+'. Jalankan SQL perbaikan di README.');
  me=p.data;cfg=s.data;
  const tabs=[['home','🏠','Beranda'],['riwayat','🗓️','Riwayat'],['izin','📝','Izin']];if(me.role=='admin')tabs.push(['admin','📊','Admin']);tabs.push(['profil','👤','Profil']);
  $('#app').innerHTML=`<div class=top><div class=logo>B</div><b>BakatApps</b><span>${me.role=='admin'?'Admin':'Karyawan'}</span></div><main id=view></main><nav>${tabs.map(t=>`<button data-t=${t[0]} onclick="go('${t[0]}')"><i>${t[1]}</i>${t[2]}</button>`).join('')}</nav>`;
@@ -138,7 +150,7 @@ async function simpanProfil(){const u={full_name:$('#pn').value.trim(),nip:$('#p
 
 /* ---------- ADMIN ---------- */
 async function vAdmin(){
- const seg=[['today','Hari ini'],['leave','Izin'],['emp','Karyawan'],['office','Kantor']].map(([k,l])=>`<button class="${adm==k?'on':''}" onclick="adm='${k}';show()">${l}</button>`).join('');
+ const seg=[['today','Hari ini'],['leave','Izin'],['emp','Karyawan'],['rep','Laporan'],['office','Kantor']].map(([k,l])=>`<button class="${adm==k?'on':''}" onclick="adm='${k}';show()">${l}</button>`).join('');
  return `<div class=seg>${seg}</div>`+await A[adm]()}
 const A={
  async today(){
@@ -153,6 +165,10 @@ const A={
  async emp(){
   const d=(await sb.from('profiles').select('*').order('full_name')).data||[];
   return `<div class=card><h3>Daftar karyawan</h3>${d.map(r=>`<div class=item><div><b>${esc(r.full_name)}</b><small>${esc(r.position||'—')} · ${esc(r.nip||'tanpa NIP')}</small></div>${r.id==me.id?'<span class=tag>Anda</span>':`<button class=mini onclick="jadikan('${r.id}','${r.role=='admin'?'employee':'admin'}')">${r.role=='admin'?'Cabut admin':'Jadikan admin'}</button>`}</div>`).join('')}</div><p class=muted>Karyawan baru mendaftar sendiri dari halaman Daftar.</p>`},
+ async rep(){
+  const P=(await sb.from('profiles').select('id,full_name').order('full_name')).data||[];
+  return `<div class=card><h3>Laporan resmi presensi</h3><label>Bulan</label><input id=rm type=month value="${ymd(new Date()).slice(0,7)}"><label>Karyawan</label><select id=re><option value="">Semua karyawan</option>${P.map(p=>`<option value="${esc(p.id)}">${esc(p.full_name)}</option>`).join('')}</select>
+  <button class=big style="margin:6px 0" onclick=laporan()>📄 Buat laporan (landscape)</button><p class=muted>Berisi ringkasan, rincian, dan lampiran foto bukti. Di jendela cetak pilih <b>Simpan sebagai PDF</b>.</p></div>`},
  async office(){
   return `<div class=card><h3>Lokasi &amp; jam kerja</h3><label>Nama kantor</label><input id=on value="${esc(cfg.office_name)}"><label>Latitude</label><input id=oa value="${cfg.lat}" inputmode=decimal><label>Longitude</label><input id=oo value="${cfg.lng}" inputmode=decimal>
   <button class=ghost style="margin:0 0 10px" onclick=lokasiku()>📍 Pakai lokasi saya sekarang</button><label>Radius absen (meter)</label><input id=or type=number value="${cfg.radius_m}"><label>Jam masuk</label><input id=os type=time value="${cfg.work_start.slice(0,5)}"><label>Jam pulang</label><input id=oe type=time value="${cfg.work_end.slice(0,5)}">
@@ -167,6 +183,33 @@ async function csv(){
  const q=v=>`"${String(v??'').replace(/"/g,'""')}"`,rows=[['Tanggal','Nama','NIP','Masuk','Pulang','Status'],...d.map(r=>[r.work_date,r.profiles&&r.profiles.full_name,r.profiles&&r.profiles.nip,hm(r.check_in),hm(r.check_out),r.status])];
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'}));a.download='presensi-'+monthStart().slice(0,7)+'.csv';a.click()}
 
+
+const hms=t=>t?new Date(t).toLocaleTimeString('id-ID',{hour12:false}).replace(/\./g,':'):'-';
+async function laporan(){
+ const mo=$('#rm').value,emp=$('#re').value;if(!mo)return toast('Pilih bulan');
+ const[y,m]=mo.split('-').map(Number),st=mo+'-01',nx=ymd(new Date(y,m,1)),last=ymd(new Date(y,m,0));toast('Menyusun laporan…');
+ let q=sb.from('attendance').select('*').gte('work_date',st).lt('work_date',nx).order('work_date').order('check_in'),ql=sb.from('leaves').select('*').eq('status','Disetujui').lte('start_date',last).gte('end_date',st);
+ if(emp){q=q.eq('user_id',emp);ql=ql.eq('user_id',emp)}
+ const[a,l,pp]=await Promise.all([q,ql,sb.from('profiles').select('id,full_name,nip,position').order('full_name')]);
+ if(a.error||l.error||pp.error)return toast('Gagal menyusun laporan');
+ const P=pp.data.filter(p=>!emp||p.id==emp),pm=Object.fromEntries(P.map(p=>[p.id,p])),att=a.data.filter(r=>pm[r.user_id]);
+ const iz=id=>l.data.filter(r=>r.user_id==id).reduce((s,r)=>s+Math.round((Math.min(Date.parse(r.end_date),Date.parse(last))-Math.max(Date.parse(r.start_date),Date.parse(st)))/864e5)+1,0);
+ const sum=P.map((p,i)=>{const r=att.filter(x=>x.user_id==p.id),lt=r.filter(x=>x.status=='Terlambat').length;return `<tr><td>${i+1}</td><td>${esc(p.full_name)}</td><td>${esc(p.nip||'-')}</td><td>${esc(p.position||'-')}</td><td>${r.length}</td><td>${r.length-lt}</td><td>${lt}</td><td>${iz(p.id)}</td></tr>`}).join('');
+ const det=att.map((r,i)=>{const p=pm[r.user_id],ms=r.check_out&&new Date(r.check_out)-new Date(r.check_in);return `<tr><td>${i+1}</td><td>${tgl(r.work_date)}</td><td>${esc(p.full_name)}</td><td>${esc(p.nip||'-')}</td><td>${hms(r.check_in)}</td><td>${hms(r.check_out)}</td><td>${ms?Math.floor(ms/36e5)+' j '+Math.floor(ms%36e5/6e4)+' m':'-'}</td><td>${esc(r.status)}</td><td>${r.check_in_lat!=null?r.check_in_lat.toFixed(5)+', '+r.check_in_lng.toFixed(5):'-'}</td></tr>`}).join('');
+ const f=(src,lb,t,la,lo)=>src?`<figure><img src="${esc(src)}" alt=""><figcaption><b>${lb}</b> ${hms(t)}<br>${la!=null?la.toFixed(5)+', '+lo.toFixed(5):''}</figcaption></figure>`:'';
+ const ph=att.filter(r=>r.check_in_photo||r.check_out_photo).map(r=>`<div class=bk><div class=bh>${esc(pm[r.user_id].full_name)} · ${tgl(r.work_date)} · ID #${r.id}</div><div class=bp>${f(r.check_in_photo,'Masuk',r.check_in,r.check_in_lat,r.check_in_lng)}${f(r.check_out_photo,'Pulang',r.check_out,r.check_out_lat,r.check_out_lng)}</div></div>`).join('');
+ const per=new Date(y,m-1,1).toLocaleDateString('id-ID',{month:'long',year:'numeric'}),no=`BA/${mo.replace('-','')}/${String(Date.now()).slice(-5)}`;
+ const logo='<svg width=46 height=46 viewBox="0 0 40 40"><rect width=40 height=40 rx=11 fill="#D90429"/><text x=20 y=30 text-anchor=middle font-size=27 font-weight=800 fill="#FFC20E" font-family="Arial,sans-serif">B</text></svg>';
+ const old=$('#rpt');old&&old.remove();const d=document.createElement('div');d.id='rpt';
+ d.innerHTML=`<div class=bar><button class=mini onclick="window.print()">🖨️ Cetak / Simpan PDF</button><button class="mini no" onclick="$('#rpt').remove()">Tutup</button></div>
+ <div class=pg><div class=kop>${logo}<div><b class=bn>BakatApps</b><div>Sistem Presensi Karyawan · ${esc(cfg.office_name)}</div></div><div class=dn>No. Dokumen<br><b>${no}</b></div></div>
+ <h2>LAPORAN REKAPITULASI PRESENSI KARYAWAN</h2><p class=pr>Periode: <b>${per}</b> · ${emp?esc(P[0]&&P[0].full_name):'Seluruh karyawan'} · Jam kerja ${cfg.work_start.slice(0,5)}–${cfg.work_end.slice(0,5)}</p>
+ <h4>A. Ringkasan per karyawan</h4><table><thead><tr><th>No</th><th>Nama</th><th>NIP</th><th>Jabatan</th><th>Hadir</th><th>Tepat waktu</th><th>Terlambat</th><th>Izin/Cuti/Sakit (hari)</th></tr></thead><tbody>${sum}</tbody></table>
+ <h4>B. Rincian presensi</h4><table><thead><tr><th>No</th><th>Tanggal</th><th>Nama</th><th>NIP</th><th>Masuk</th><th>Pulang</th><th>Durasi</th><th>Status</th><th>Koordinat GPS (masuk)</th></tr></thead><tbody>${det||'<tr><td colspan=9>Tidak ada data presensi pada periode ini.</td></tr>'}</tbody></table>
+ <div class=ttd><div>Dibuat oleh,<br><br><br><br><b>${esc(me.full_name)}</b><br>Administrator</div><div>Mengetahui,<br><br><br><br><b>( ................................. )</b><br>Pimpinan / HRD</div></div>
+ <div class=lamp><h4>C. Lampiran bukti foto presensi</h4><div class=ph>${ph||'<p>Tidak ada foto pada periode ini.</p>'}</div></div>
+ <p class=ft>Dicetak ${new Date().toLocaleString('id-ID')} oleh ${esc(me.full_name)}. Foto diambil langsung melalui kamera aplikasi, waktu masuk dicatat oleh server, dan koordinat berasal dari GPS perangkat. Dokumen dibuat otomatis oleh BakatApps · Support Code by AndreGraf Creative</p></div>`;
+ document.body.appendChild(d)}
 const V={home:vHome,riwayat:vRiwayat,izin:vIzin,admin:vAdmin,profil:vProfil};
 (async()=>{if(!READY)return authView();const{data:{session}}=await sb.auth.getSession();session?boot(session.user):authView()})();
 </script>
