@@ -34,7 +34,7 @@ h3{margin:4px 0 10px;font-size:16px}.muted{color:var(--m);font-size:13px;text-al
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}.stats .card{text-align:center;margin:0;padding:10px}.stats b{font-size:22px;display:block}.stats small{color:var(--m)}
 nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:center;padding:6px 6px calc(6px + env(safe-area-inset-bottom));border-top:3px solid var(--y);z-index:5}
 nav button{flex:1;max-width:110px;border:0;background:none;padding:6px 0;color:var(--m);font-weight:600;font-size:11px;font-family:inherit;cursor:pointer;border-radius:12px}nav button i{display:block;font-style:normal;font-size:21px}nav button.on{color:var(--r);background:#fff1c4}
-.seg{display:flex;gap:6px;overflow-x:auto;margin:14px 0 12px}.seg button{border:0;border-radius:99px;padding:8px 14px;background:#fff;font-weight:600;font-size:13px;font-family:inherit;white-space:nowrap;cursor:pointer}.seg button.on{background:var(--r);color:#fff}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 12px}.seg button{border:0;border-radius:99px;padding:8px 14px;background:#fff;font-weight:600;font-size:13px;font-family:inherit;white-space:nowrap;cursor:pointer}.seg button.on{background:var(--r);color:#fff}
 .ov{position:fixed;inset:0;background:rgba(43,27,23,.6);display:flex;align-items:flex-end;justify-content:center;z-index:9}
 .sheet{background:var(--bg);width:100%;max-width:560px;border-radius:24px 24px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
 .sheet video{width:100%;border-radius:16px;background:#000;transform:scaleX(-1);aspect-ratio:4/3;object-fit:cover}
@@ -158,7 +158,7 @@ const A={
   const n=(await sb.from('profiles').select('*',{count:'exact',head:true})).count||0,late=d.filter(r=>r.status=='Terlambat').length;
   return `<div class=stats><div class=card><b>${n}</b><small>Karyawan</small></div><div class=card><b>${d.length}</b><small>Hadir</small></div><div class=card><b>${late}</b><small>Terlambat</small></div></div>
   <div class=card><h3>Presensi hari ini</h3>${d.map(r=>`<div class=item>${r.check_in_photo?`<img src="${esc(r.check_in_photo)}" alt="">`:''}<div><b>${esc(r.profiles&&r.profiles.full_name)}</b><small>Masuk ${hm(r.check_in)} · Pulang ${hm(r.check_out)}</small></div><span class="tag ${r.status=='Terlambat'?'warn':''}">${esc(r.status)}</span></div>`).join('')||'<p class=muted>Belum ada yang absen hari ini.</p>'}</div>
-  <button class=ghost onclick=csv()>⬇️ Unduh rekap bulan ini (CSV)</button>`},
+  <button class=big style="margin:6px 0 4px" onclick="adm='rep';show()">📄 Cetak Laporan PDF</button><button class=ghost onclick=csv()>⬇️ Unduh rekap bulan ini (CSV)</button>`},
  async leave(){
   const d=(await sb.from('leaves').select('*,profiles(full_name)').order('status',{ascending:false}).order('created_at',{ascending:false}).limit(30)).data||[];
   return `<div class=card><h3>Pengajuan izin</h3>${d.map(r=>`<div class=item><div><b>${esc(r.profiles&&r.profiles.full_name)}</b> · ${esc(r.type)}<small>${tgl(r.start_date)} – ${tgl(r.end_date)}${r.reason?' · '+esc(r.reason):''}</small></div>${r.status=='Menunggu'?`<button class=mini onclick="putus(${r.id},'Disetujui')">Setujui</button><button class="mini no" onclick="putus(${r.id},'Ditolak')">Tolak</button>`:`<span class="tag ${tagc(r.status)}">${esc(r.status)}</span>`}</div>`).join('')||'<p class=muted>Belum ada pengajuan.</p>'}</div>`},
