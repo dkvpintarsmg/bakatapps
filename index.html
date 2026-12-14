@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#D90429">
+<title>BakatApps – Presensi Karyawan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+:root{--r:#D90429;--rd:#8D0B1F;--y:#FFC20E;--bg:#FFF6E0;--t:#2B1B17;--m:#7A6A64;--ok:#1B7F4B;--wn:#B45309}
+body{font:15px/1.45 'Plus Jakarta Sans',system-ui,-apple-system,Roboto,sans-serif;background:var(--bg);color:var(--t);min-height:100vh;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+main{max-width:560px;margin:0 auto;padding:0 16px 16px}
+.top{background:var(--r);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;display:flex;align-items:center;gap:10px}
+.top b{font-size:18px;font-weight:800;letter-spacing:-.3px}.top span{margin-left:auto;font-size:12px;background:var(--y);color:var(--rd);padding:3px 10px;border-radius:99px;font-weight:800}
+.logo{width:34px;height:34px;border-radius:10px;background:var(--y);color:var(--r);display:grid;place-items:center;font-weight:800;font-size:20px}
+.hero{background:var(--r);color:#fff;margin:0 -16px 16px;padding:8px 20px 56px;border-radius:0 0 28px 28px}
+.hero h2{font-size:22px;font-weight:800}.clk{font-size:46px;font-weight:800;letter-spacing:-1px;font-variant-numeric:tabular-nums;color:var(--y);margin-top:6px}
+.card{background:#fff;border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 1px 0 rgba(141,11,31,.12)}
+.row3{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;margin-top:-44px;position:relative}
+.row3 small,.item small{display:block;color:var(--m);font-size:12px}.row3 b{font-size:17px}
+.big{display:block;width:100%;border:0;border-radius:99px;padding:16px;font-weight:800;font-size:17px;font-family:inherit;background:var(--y);color:var(--rd);box-shadow:0 0 0 6px rgba(255,194,14,.35);margin:18px 0 22px;cursor:pointer}
+.big.out{background:var(--r);color:#fff;box-shadow:0 0 0 6px rgba(217,4,41,.2)}.big:disabled{background:#e6dcc8;color:var(--m);box-shadow:none}
+.ghost{display:block;width:100%;border:2px solid var(--r);background:none;color:var(--r);border-radius:12px;padding:10px;font-weight:600;font-size:15px;font-family:inherit;margin-top:8px;cursor:pointer}
+.mini{border:0;border-radius:8px;padding:6px 10px;font-weight:600;font-size:13px;font-family:inherit;background:var(--y);color:var(--rd);cursor:pointer}.mini.no{background:#fde2e4;color:var(--r)}
+input,select,textarea{width:100%;border:1.5px solid #e3d6bd;border-radius:12px;padding:12px;margin-bottom:10px;font:inherit;background:#fff}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid var(--y);border-color:var(--r)}
+label{display:block;margin:0 0 4px;font-size:12px;color:var(--m);font-weight:600}
+h3{margin:4px 0 10px;font-size:16px}.muted{color:var(--m);font-size:13px;text-align:center}
+.item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #f1e7d0}.item:last-child{border:0}.item>div{flex:1;min-width:0}.item img{width:40px;height:40px;border-radius:10px;object-fit:cover}
+.tag{font-size:12px;font-weight:800;padding:3px 10px;border-radius:99px;background:#e2f4ea;color:var(--ok)}.tag.warn{background:#fff0d6;color:var(--wn)}.tag.bad{background:#fde2e4;color:var(--r)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}.stats .card{text-align:center;margin:0;padding:10px}.stats b{font-size:22px;display:block}.stats small{color:var(--m)}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:center;padding:6px 6px calc(6px + env(safe-area-inset-bottom));border-top:3px solid var(--y);z-index:5}
+nav button{flex:1;max-width:110px;border:0;background:none;padding:6px 0;color:var(--m);font-weight:600;font-size:11px;font-family:inherit;cursor:pointer;border-radius:12px}nav button i{display:block;font-style:normal;font-size:21px}nav button.on{color:var(--r);background:#fff1c4}
+.seg{display:flex;gap:6px;overflow-x:auto;margin:14px 0 12px}.seg button{border:0;border-radius:99px;padding:8px 14px;background:#fff;font-weight:600;font-size:13px;font-family:inherit;white-space:nowrap;cursor:pointer}.seg button.on{background:var(--r);color:#fff}
+.ov{position:fixed;inset:0;background:rgba(43,27,23,.6);display:flex;align-items:flex-end;justify-content:center;z-index:9}
+.sheet{background:var(--bg);width:100%;max-width:560px;border-radius:24px 24px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+.sheet video{width:100%;border-radius:16px;background:#000;transform:scaleX(-1);aspect-ratio:4/3;object-fit:cover}
+.auth{max-width:420px;margin:0 auto;padding:calc(40px + env(safe-area-inset-top)) 20px 20px;text-align:center}.auth .logo{width:64px;height:64px;font-size:38px;border-radius:20px;background:var(--r);color:var(--y);margin:0 auto 10px}
+.auth h1{color:var(--r);font-size:30px;font-weight:800;letter-spacing:-.8px}.auth p{color:var(--m);margin-bottom:20px}.auth a{color:var(--r);font-weight:600;font-size:14px}.auth .big{margin:6px 0 14px}
+footer{text-align:center;font-size:12px;color:var(--m);padding:14px 0 6px}footer b{color:var(--r)}
+#toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);background:var(--rd);color:#fff;padding:10px 18px;border-radius:99px;font-weight:600;z-index:99;max-width:92vw;display:none}
+@media(prefers-reduced-motion:no-preference){.sheet{animation:up .25s ease-out}@keyframes up{from{transform:translateY(40px);opacity:0}}}
+</style>
+</head>
+<body>
+<div id="app"></div><div id="toast"></div>
+<script>
+/* ====== ISI DENGAN DATA SUPABASE ANDA (Project Settings → API) ====== */
+const CFG={url:'https://ehnhxymdzprbtknxjghh.supabase.co',key:'sb_publishable_nEnYvIycucpstGaCvQnYsg_97HRViO6'};
+/* =================================================================== */
+const READY=typeof supabase!=='undefined'&&/^https?:\/\//.test(CFG.url);
+const sb=READY?supabase.createClient(CFG.url,CFG.key):null;
+const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const hm=t=>t?new Date(t).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}).replace('.',':'):'--:--';
+const tgl=d=>new Date(d+(d.length==10?'T00:00':'')).toLocaleDateString('id-ID',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+const monthStart=()=>{const s=new Date();return ymd(new Date(s.getFullYear(),s.getMonth(),1))};
+const FOOT='<footer>Support Code by <b>AndreGraf Creative</b></footer>';
+let me,cfg,today,tab='home',adm='today',stream,tk;
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',3200)}
+function modal(h){closeM();const d=document.createElement('div');d.className='ov';d.id='ov';d.innerHTML=`<div class=sheet>${h}</div>`;document.body.appendChild(d)}
+function closeM(){stream&&stream.getTracks().forEach(t=>t.stop());stream=null;const o=$('#ov');o&&o.remove()}
+function dist(a,b,c,d){const R=6371000,r=x=>x*Math.PI/180,p=r(c-a),q=r(d-b);const h=Math.sin(p/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(q/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+
+/* ---------- AUTH ---------- */
+function authView(reg){
+ $('#app').innerHTML=`<div class=auth><div class=logo>B</div><h1>BakatApps</h1><p>Presensi karyawan yang cepat dan akurat</p>${READY?'':'<div class=card style="background:#fff1c4;text-align:left;font-size:13px">⚠️ Supabase belum diisi. Ubah <b>CFG</b> di index.html (lihat README), lalu muat ulang.</div>'}<div class=card style="text-align:left">
+ ${reg?'<input id=nm placeholder="Nama lengkap" autocomplete=name>':''}<input id=em type=email placeholder="Email" autocomplete=email><input id=pw type=password placeholder="Kata sandi (min. 6 karakter)" autocomplete=current-password>
+ <button class=big onclick="${reg?'signUp()':'signIn()'}">${reg?'Daftar':'Masuk'}</button>
+ <div style="text-align:center"><a href=# onclick="authView(${!reg});return false">${reg?'Sudah punya akun? Masuk':'Belum punya akun? Daftar'}</a></div></div>${FOOT}</div>`}
+async function signIn(){if(!READY)return toast('Isi CFG Supabase di index.html dulu');const{data,error}=await sb.auth.signInWithPassword({email:$('#em').value.trim(),password:$('#pw').value});error?toast(error.message):boot(data.user)}
+async function signUp(){if(!READY)return toast('Isi CFG Supabase di index.html dulu');const nm=$('#nm').value.trim();if(!nm)return toast('Isi nama lengkap');const{data,error}=await sb.auth.signUp({email:$('#em').value.trim(),password:$('#pw').value,options:{data:{full_name:nm}}});if(error)return toast(error.message);data.session?boot(data.user):(toast('Cek email untuk konfirmasi akun'),authView())}
+async function logout(){await sb.auth.signOut();me=null;authView()}
+async function boot(u){
+ const[p,s]=await Promise.all([sb.from('profiles').select('*').eq('id',u.id).single(),sb.from('settings').select('*').eq('id',1).single()]);
+ if(p.error||s.error)return toast('Gagal memuat data. Cek skema SQL Supabase.');
+ me=p.data;cfg=s.data;
+ const tabs=[['home','🏠','Beranda'],['riwayat','🗓️','Riwayat'],['izin','📝','Izin']];if(me.role=='admin')tabs.push(['admin','📊','Admin']);tabs.push(['profil','👤','Profil']);
+ $('#app').innerHTML=`<div class=top><div class=logo>B</div><b>BakatApps</b><span>${me.role=='admin'?'Admin':'Karyawan'}</span></div><main id=view></main><nav>${tabs.map(t=>`<button data-t=${t[0]} onclick="go('${t[0]}')"><i>${t[1]}</i>${t[2]}</button>`).join('')}</nav>`;
+ go('home')}
+async function go(t){tab=t;await show()}
+async function show(){
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==tab));
+ $('#view').innerHTML='<p class=muted style="padding:30px">Memuat…</p>';
+ const h=await V[tab]();$('#view').innerHTML=h+FOOT;
+ clearInterval(tk);if($('#clk')){const f=()=>$('#clk').textContent=new Date().toLocaleTimeString('id-ID',{hour12:false}).replace(/\./g,':');f();tk=setInterval(f,1000)}}
+
+/* ---------- BERANDA & ABSEN ---------- */
+async function vHome(){
+ const{data}=await sb.from('attendance').select('*').eq('user_id',me.id).eq('work_date',ymd(new Date())).maybeSingle();today=data;
+ const h=new Date().getHours(),sapa=h<11?'pagi':h<15?'siang':h<18?'sore':'malam',inn=today&&!today.check_out,done=today&&today.check_out;
+ return `<div class=hero><small>Selamat ${sapa},</small><h2>${esc(me.full_name)}</h2><div class=clk id=clk></div><div>${tgl(ymd(new Date()))}</div></div>
+ <div class="card row3"><div><small>Masuk</small><b>${hm(today&&today.check_in)}</b></div><div><small>Pulang</small><b>${hm(today&&today.check_out)}</b></div><div><small>Status</small><b>${today?esc(today.status):'Belum'}</b></div></div>
+ <button class="big ${inn?'out':''}" ${done?'disabled':''} onclick="absen('${inn?'out':'in'}')">${done?'Presensi hari ini selesai ✓':inn?'Absen Pulang':'Absen Masuk'}</button>
+ <p class=muted>📍 ${esc(cfg.office_name)} · radius ${cfg.radius_m} m<br>Jam kerja ${cfg.work_start.slice(0,5)} – ${cfg.work_end.slice(0,5)}</p>`}
+
+async function absen(type){
+ modal(`<h3>Selfie absen ${type=='in'?'masuk':'pulang'}</h3><video id=cam autoplay playsinline muted></video><canvas id=cv hidden></canvas><p class=muted id=gps style="margin:10px 0">Mencari lokasi…</p><button class=big id=snap style="margin:8px 0">📸 Ambil foto &amp; kirim</button><button class=ghost onclick=closeM()>Batal</button>`);
+ try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:640}});$('#cam').srcObject=stream}catch(e){closeM();return toast('Izinkan akses kamera untuk absen')}
+ let pos;const gps=$('#gps');
+ navigator.geolocation.getCurrentPosition(p=>{pos=p.coords;const d=dist(pos.latitude,pos.longitude,cfg.lat,cfg.lng);gps.innerHTML=d>cfg.radius_m?`❌ Di luar area kantor (${Math.round(d)} m)`:`✅ Di area kantor (${Math.round(d)} m)`},()=>gps.textContent='Lokasi gagal. Aktifkan GPS dan izinkan akses lokasi.',{enableHighAccuracy:true,timeout:20000});
+ $('#snap').onclick=async()=>{
+  if(!pos)return toast('Menunggu lokasi GPS…');
+  const d=dist(pos.latitude,pos.longitude,cfg.lat,cfg.lng);if(d>cfg.radius_m)return toast(`Anda ${Math.round(d)} m dari kantor. Maksimal ${cfg.radius_m} m.`);
+  const v=$('#cam'),c=$('#cv');c.width=320;c.height=Math.round(320*v.videoHeight/v.videoWidth)||240;c.getContext('2d').drawImage(v,0,0,c.width,c.height);
+  const photo=c.toDataURL('image/jpeg',.6),now=new Date();$('#snap').disabled=true;let error;
+  if(type=='in'){const[h,m]=cfg.work_start.split(':'),late=now>new Date(now.getFullYear(),now.getMonth(),now.getDate(),+h,+m,59);
+   ({error}=await sb.from('attendance').insert({user_id:me.id,work_date:ymd(now),check_in_lat:pos.latitude,check_in_lng:pos.longitude,check_in_photo:photo,status:late?'Terlambat':'Hadir'}))}
+  else({error}=await sb.from('attendance').update({check_out:now.toISOString(),check_out_lat:pos.latitude,check_out_lng:pos.longitude,check_out_photo:photo}).eq('id',today.id));
+  closeM();error?toast(error.message):(toast(type=='in'?'Absen masuk tercatat':'Absen pulang tercatat'),show())}}
+
+/* ---------- RIWAYAT ---------- */
+async function vRiwayat(){
+ const d=(await sb.from('attendance').select('*').eq('user_id',me.id).gte('work_date',monthStart()).order('work_date',{ascending:false})).data||[];
+ const late=d.filter(r=>r.status=='Terlambat').length;
+ return `<div class=stats style="margin-top:14px"><div class=card><b>${d.length}</b><small>Hadir</small></div><div class=card><b>${d.length-late}</b><small>Tepat waktu</small></div><div class=card><b>${late}</b><small>Terlambat</small></div></div>
+ <div class=card><h3>Bulan ini</h3>${d.map(r=>`<div class=item>${r.check_in_photo?`<img src="${esc(r.check_in_photo)}" alt="">`:''}<div><b>${tgl(r.work_date)}</b><small>Masuk ${hm(r.check_in)} · Pulang ${hm(r.check_out)}</small></div><span class="tag ${r.status=='Terlambat'?'warn':''}">${esc(r.status)}</span></div>`).join('')||'<p class=muted>Belum ada presensi bulan ini. Mulai dari tab Beranda.</p>'}</div>`}
+
+/* ---------- IZIN ---------- */
+const tagc=s=>s=='Disetujui'?'':s=='Ditolak'?'bad':'warn';
+async function vIzin(){
+ const d=(await sb.from('leaves').select('*').eq('user_id',me.id).order('created_at',{ascending:false}).limit(20)).data||[];
+ return `<div class=card style="margin-top:14px"><h3>Ajukan izin / cuti</h3><label>Jenis</label><select id=lt><option>Cuti</option><option>Sakit</option><option>Izin</option></select>
+ <label>Mulai</label><input id=ls type=date value="${ymd(new Date())}"><label>Selesai</label><input id=le type=date value="${ymd(new Date())}"><label>Alasan</label><textarea id=lr rows=2 placeholder="Tulis alasan singkat"></textarea>
+ <button class=big style="margin:6px 0" onclick=kirimIzin()>Kirim pengajuan</button></div>
+ <div class=card><h3>Pengajuan saya</h3>${d.map(r=>`<div class=item><div><b>${esc(r.type)}</b><small>${tgl(r.start_date)} – ${tgl(r.end_date)}</small></div><span class="tag ${tagc(r.status)}">${esc(r.status)}</span></div>`).join('')||'<p class=muted>Belum ada pengajuan.</p>'}</div>`}
+async function kirimIzin(){const v=i=>$('#'+i).value;if(v('le')<v('ls'))return toast('Tanggal selesai harus setelah tanggal mulai');
+ const{error}=await sb.from('leaves').insert({user_id:me.id,type:v('lt'),start_date:v('ls'),end_date:v('le'),reason:v('lr')});error?toast(error.message):(toast('Pengajuan terkirim'),show())}
+
+/* ---------- PROFIL ---------- */
+async function vProfil(){return `<div class=card style="margin-top:14px"><h3>Profil saya</h3><label>Nama lengkap</label><input id=pn value="${esc(me.full_name)}"><label>NIP / ID karyawan</label><input id=pi value="${esc(me.nip)}"><label>Jabatan</label><input id=pj value="${esc(me.position)}">
+ <button class=big style="margin:6px 0" onclick=simpanProfil()>Simpan perubahan</button><button class=ghost onclick=logout()>Keluar</button></div>`}
+async function simpanProfil(){const u={full_name:$('#pn').value.trim(),nip:$('#pi').value.trim(),position:$('#pj').value.trim()};const{error}=await sb.from('profiles').update(u).eq('id',me.id);error?toast(error.message):(Object.assign(me,u),toast('Profil disimpan'))}
+
+/* ---------- ADMIN ---------- */
+async function vAdmin(){
+ const seg=[['today','Hari ini'],['leave','Izin'],['emp','Karyawan'],['office','Kantor']].map(([k,l])=>`<button class="${adm==k?'on':''}" onclick="adm='${k}';show()">${l}</button>`).join('');
+ return `<div class=seg>${seg}</div>`+await A[adm]()}
+const A={
+ async today(){
+  const d=(await sb.from('attendance').select('*,profiles(full_name,position)').eq('work_date',ymd(new Date())).order('check_in')).data||[];
+  const n=(await sb.from('profiles').select('*',{count:'exact',head:true})).count||0,late=d.filter(r=>r.status=='Terlambat').length;
+  return `<div class=stats><div class=card><b>${n}</b><small>Karyawan</small></div><div class=card><b>${d.length}</b><small>Hadir</small></div><div class=card><b>${late}</b><small>Terlambat</small></div></div>
+  <div class=card><h3>Presensi hari ini</h3>${d.map(r=>`<div class=item>${r.check_in_photo?`<img src="${esc(r.check_in_photo)}" alt="">`:''}<div><b>${esc(r.profiles&&r.profiles.full_name)}</b><small>Masuk ${hm(r.check_in)} · Pulang ${hm(r.check_out)}</small></div><span class="tag ${r.status=='Terlambat'?'warn':''}">${esc(r.status)}</span></div>`).join('')||'<p class=muted>Belum ada yang absen hari ini.</p>'}</div>
+  <button class=ghost onclick=csv()>⬇️ Unduh rekap bulan ini (CSV)</button>`},
+ async leave(){
+  const d=(await sb.from('leaves').select('*,profiles(full_name)').order('status',{ascending:false}).order('created_at',{ascending:false}).limit(30)).data||[];
+  return `<div class=card><h3>Pengajuan izin</h3>${d.map(r=>`<div class=item><div><b>${esc(r.profiles&&r.profiles.full_name)}</b> · ${esc(r.type)}<small>${tgl(r.start_date)} – ${tgl(r.end_date)}${r.reason?' · '+esc(r.reason):''}</small></div>${r.status=='Menunggu'?`<button class=mini onclick="putus(${r.id},'Disetujui')">Setujui</button><button class="mini no" onclick="putus(${r.id},'Ditolak')">Tolak</button>`:`<span class="tag ${tagc(r.status)}">${esc(r.status)}</span>`}</div>`).join('')||'<p class=muted>Belum ada pengajuan.</p>'}</div>`},
+ async emp(){
+  const d=(await sb.from('profiles').select('*').order('full_name')).data||[];
+  return `<div class=card><h3>Daftar karyawan</h3>${d.map(r=>`<div class=item><div><b>${esc(r.full_name)}</b><small>${esc(r.position||'—')} · ${esc(r.nip||'tanpa NIP')}</small></div>${r.id==me.id?'<span class=tag>Anda</span>':`<button class=mini onclick="jadikan('${r.id}','${r.role=='admin'?'employee':'admin'}')">${r.role=='admin'?'Cabut admin':'Jadikan admin'}</button>`}</div>`).join('')}</div><p class=muted>Karyawan baru mendaftar sendiri dari halaman Daftar.</p>`},
+ async office(){
+  return `<div class=card><h3>Lokasi &amp; jam kerja</h3><label>Nama kantor</label><input id=on value="${esc(cfg.office_name)}"><label>Latitude</label><input id=oa value="${cfg.lat}" inputmode=decimal><label>Longitude</label><input id=oo value="${cfg.lng}" inputmode=decimal>
+  <button class=ghost style="margin:0 0 10px" onclick=lokasiku()>📍 Pakai lokasi saya sekarang</button><label>Radius absen (meter)</label><input id=or type=number value="${cfg.radius_m}"><label>Jam masuk</label><input id=os type=time value="${cfg.work_start.slice(0,5)}"><label>Jam pulang</label><input id=oe type=time value="${cfg.work_end.slice(0,5)}">
+  <button class=big style="margin:6px 0" onclick=simpanKantor()>Simpan pengaturan</button></div>`}};
+async function putus(id,s){const{error}=await sb.from('leaves').update({status:s}).eq('id',id);error?toast(error.message):show()}
+async function jadikan(uid,r){const{error}=await sb.rpc('set_role',{uid,r});error?toast(error.message):show()}
+function lokasiku(){navigator.geolocation.getCurrentPosition(p=>{$('#oa').value=p.coords.latitude.toFixed(6);$('#oo').value=p.coords.longitude.toFixed(6);toast('Lokasi terisi, jangan lupa simpan')},()=>toast('Izinkan akses lokasi'),{enableHighAccuracy:true})}
+async function simpanKantor(){const u={office_name:$('#on').value.trim(),lat:+$('#oa').value,lng:+$('#oo').value,radius_m:+$('#or').value,work_start:$('#os').value,work_end:$('#oe').value};
+ const{error}=await sb.from('settings').update(u).eq('id',1);error?toast(error.message):(Object.assign(cfg,u),toast('Pengaturan disimpan'))}
+async function csv(){
+ const d=(await sb.from('attendance').select('*,profiles(full_name,nip)').gte('work_date',monthStart()).order('work_date')).data||[];
+ const q=v=>`"${String(v??'').replace(/"/g,'""')}"`,rows=[['Tanggal','Nama','NIP','Masuk','Pulang','Status'],...d.map(r=>[r.work_date,r.profiles&&r.profiles.full_name,r.profiles&&r.profiles.nip,hm(r.check_in),hm(r.check_out),r.status])];
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'}));a.download='presensi-'+monthStart().slice(0,7)+'.csv';a.click()}
+
+const V={home:vHome,riwayat:vRiwayat,izin:vIzin,admin:vAdmin,profil:vProfil};
+(async()=>{if(!READY)return authView();const{data:{session}}=await sb.auth.getSession();session?boot(session.user):authView()})();
+</script>
+</body>
+</html>
